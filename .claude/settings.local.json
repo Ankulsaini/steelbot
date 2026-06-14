@@ -17,7 +17,11 @@
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('fn:', d.get\\('functionCalled'\\)\\); print\\(d['reply'][:250]\\)\")",
       "Bash(curl -s -X POST http://localhost:3001/api/chat -H 'Content-Type: application/json' -d '{\"message\":\"Track order SB002\"}')",
       "Bash(curl -s -X POST http://localhost:3001/api/chat -H 'Content-Type: application/json' -d '{\"message\":\"Mumbai mein delivery hoti hai? Kitne din mein?\"}')",
-      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('fn:', d.get\\('functionCalled'\\)\\); print\\(d['reply'][:300]\\)\")"
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('fn:', d.get\\('functionCalled'\\)\\); print\\(d['reply'][:300]\\)\")",
+      "Bash(git branch *)",
+      "Bash(git remote *)",
+      "Bash(git push *)",
+      "Bash(chmod +x *)"
     ]
   }
 }
