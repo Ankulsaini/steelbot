@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SteelBot Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Auth overlay -->
+  <div id="auth-overlay">
+    <div id="auth-box">
+      <div id="auth-logo">🔒</div>
+      <h2>SteelBot Admin</h2>
+      <p>Enter your admin token to continue</p>
+      <input type="password" id="token-input" placeholder="Admin token" autocomplete="off" />
+      <button id="token-submit">Access Dashboard</button>
+      <div id="auth-error" class="hidden">Incorrect token. Please try again.</div>
+    </div>
+  </div>
+
+  <!-- Dashboard (hidden until auth) -->
+  <div id="dashboard" class="hidden">
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div id="sidebar-logo">
+        <span class="logo-icon">⚙</span>
+        <span>SteelBot Admin</span>
+      </div>
+      <nav>
+        <a href="#" class="nav-link active" data-section="overview">📊 Overview</a>
+        <a href="#" class="nav-link" data-section="conversations">💬 Conversations</a>
+      </nav>
+      <div id="sidebar-footer">
+        <div id="refresh-status">Auto-refresh: <span id="refresh-countdown">30s</span></div>
+        <button id="manual-refresh">↻ Refresh Now</button>
+        <button id="logout-btn">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main id="main">
+
+      <!-- Overview section -->
+      <section id="section-overview" class="section active">
+        <div class="section-header">
+          <h1>Dashboard Overview</h1>
+          <div id="last-updated">Loading...</div>
+        </div>
+
+        <!-- Stat cards -->
+        <div id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-value" id="stat-convos-today">—</div>
+            <div class="stat-label">Conversations Today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📨</div>
+            <div class="stat-value" id="stat-messages">—</div>
+            <div class="stat-label">Total Messages</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🔁</div>
+            <div class="stat-value" id="stat-functions">—</div>
+            <div class="stat-label">API Lookups Made</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="stat-all-time">—</div>
+            <div class="stat-label">All-Time Sessions</div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div id="charts-row">
+          <div class="chart-card">
+            <h3>Function Call Breakdown</h3>
+            <div class="chart-wrap"><canvas id="fn-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Top Questions Asked</h3>
+            <div id="top-questions-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conversations section -->
+      <section id="section-conversations" class="section">
+        <div class="section-header">
+          <h1>Conversations</h1>
+          <input type="text" id="convo-search" placeholder="Search by session ID or message..." />
+        </div>
+        <div id="conversations-layout">
+          <div id="conversations-list">
+            <div class="loading-msg">Loading conversations...</div>
+          </div>
+          <div id="convo-detail" class="hidden">
+            <div id="convo-detail-header">
+              <div id="convo-detail-meta"></div>
+              <button id="close-detail">✕</button>
+            </div>
+            <div id="convo-detail-messages"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
