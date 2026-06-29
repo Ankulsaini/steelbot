@@ -7,8 +7,9 @@
 const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const { getModel } = require('../ai/gemini');
-const SYSTEM_PROMPT = require('../ai/systemPrompt');
+const buildSystemPrompt = require('../ai/systemPrompt');
 const { handleFunctionCall } = require('../ai/functionHandler');
+const { searchKnowledge } = require('../db/knowledge.db');
 const { logConversation } = require('../middleware/sessionLogger');
 const logger = require('../utils/logger');
 
@@ -72,8 +73,18 @@ router.post('/', async (req, res) => {
 
     const history = getHistory(sessionId);
 
+    // ── RAG: fetch relevant knowledge base entries ────────────────────────────
+    const knowledgeRows = await searchKnowledge(trimmedMessage);
+    const knowledgeContext = knowledgeRows
+      .map((r) => `[${r.category.toUpperCase()}] ${r.title}: ${r.content}`)
+      .join('\n');
+
+    if (knowledgeRows.length > 0) {
+      logger.info('RAG context injected', { entries: knowledgeRows.map((r) => r.title) });
+    }
+
     // ── Gemini chat session ───────────────────────────────────────────────────
-    const model = getModel(SYSTEM_PROMPT);
+    const model = getModel(buildSystemPrompt(knowledgeContext));
     const chat = model.startChat({ history });
 
     // First call — send user message; Gemini may reply or call a function
