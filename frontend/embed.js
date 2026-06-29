@@ -126,11 +126,12 @@
     .steelbot-header-btn:hover { background: rgba(255,255,255,0.18); color: white; }
 
     /* Messages area */
-    #steelbot-messages-wrap { flex: 1; position: relative; overflow: hidden; background: #f5f7fb; }
+    #steelbot-messages-wrap { flex: 1; position: relative; overflow: hidden; background: #f5f7fb; min-width: 0; }
     #steelbot-messages {
-      height: 100%; overflow-y: auto; overflow-x: hidden;
-      padding: 20px 14px 10px;
-      display: flex; flex-direction: column; gap: 6px;
+      height: 100%; width: 100%; overflow-y: auto; overflow-x: hidden;
+      padding: 16px 16px 10px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-sizing: border-box;
     }
     #steelbot-messages::-webkit-scrollbar { width: 4px; }
     #steelbot-messages::-webkit-scrollbar-track { background: transparent; }
@@ -166,7 +167,8 @@
     /* Bot message row */
     .steelbot-bot-row {
       display: flex; align-items: flex-end; gap: 8px;
-      align-self: flex-start; max-width: 90%; min-width: 0;
+      align-self: flex-start; width: fit-content;
+      max-width: calc(100% - 4px); min-width: 0;
       animation: steelbot-msg-in 0.22s ease;
     }
     .steelbot-bot-icon {
@@ -178,28 +180,36 @@
     }
     .steelbot-bot-content {
       display: flex; flex-direction: column;
-      min-width: 0; flex: 1; overflow: hidden;
+      min-width: 0; max-width: calc(100% - 36px); flex: 0 1 auto;
+    }
+
+    /* Message wrapper */
+    .steelbot-msg {
+      display: flex; flex-direction: column;
+      min-width: 0; max-width: 100%;
     }
 
     /* User message */
     .steelbot-msg.user {
       align-self: flex-end; align-items: flex-end;
-      max-width: 72%; min-width: 0;
+      width: fit-content; max-width: calc(100% - 4px);
       animation: steelbot-msg-in 0.22s ease;
     }
 
-    /* Bubbles */
-    .steelbot-bubble {
-      padding: 11px 15px; font-size: 14px; line-height: 1.6;
-      word-break: break-word; overflow-wrap: break-word; white-space: pre-wrap;
-      min-width: 0; max-width: 100%;
+    /* Bubbles — #steelbot-wrapper prefix beats the * { padding: 0 } reset */
+    #steelbot-wrapper .steelbot-bubble {
+      padding: 12px 12px 12px 12px;
+      font-size: 14px; line-height: 1.6;
+      word-break: break-word; overflow-wrap: anywhere; white-space: pre-wrap;
+      min-width: 0; max-width: 100%; width: fit-content;
+      box-sizing: border-box;
     }
-    .steelbot-msg.user .steelbot-bubble {
+    #steelbot-wrapper .steelbot-msg.user .steelbot-bubble {
       background: ${PRIMARY_COLOR}; color: white;
       border-radius: 18px 18px 4px 18px;
       box-shadow: 0 2px 10px rgba(26,79,160,0.3);
     }
-    .steelbot-bot-content .steelbot-bubble {
+    #steelbot-wrapper .steelbot-bot-content .steelbot-bubble {
       background: white; color: #1e293b;
       border-radius: 4px 18px 18px 18px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.07), 0 2px 10px rgba(0,0,0,0.05);
@@ -229,7 +239,7 @@
     #steelbot-chips {
       display: flex; flex-wrap: wrap; gap: 8px;
       padding: 6px 0 2px; margin-left: 36px;
-      max-width: calc(90% - 36px);
+      max-width: calc(100% - 40px); width: fit-content;
       animation: steelbot-msg-in 0.25s ease;
     }
     .steelbot-chip {
@@ -256,7 +266,8 @@
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: white; border: none; border-radius: 12px;
       padding: 10px 16px; font-size: 13px; cursor: pointer;
-      margin-top: 8px; width: 100%; text-align: center; font-weight: 600;
+      margin-top: 8px; width: 100%; max-width: 100%; box-sizing: border-box;
+      text-align: center; font-weight: 600;
       transition: opacity 0.2s, transform 0.15s;
       box-shadow: 0 3px 10px rgba(34,197,94,0.3);
     }
@@ -265,6 +276,7 @@
     /* Typing indicator */
     #steelbot-typing-row {
       display: none; align-items: flex-end; gap: 8px; align-self: flex-start;
+      max-width: calc(100% - 4px); min-width: 0;
     }
     .steelbot-typing-icon {
       width: 28px; height: 28px; min-width: 28px; border-radius: 50%;
