@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SteelBot Local Test</title>
+  <style>
+    body { font-family: sans-serif; padding: 40px; background: #f0f4f8; }
+    h1 { color: #1a4fa0; }
+    .info { background: white; padding: 20px; border-radius: 12px; margin: 20px 0; max-width: 600px; }
+    code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 14px; }
+    .tip { color: #718096; font-size: 14px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>SteelBot — Local Test Page</h1>
+  <div class="info">
+    <p><strong>The SteelBot widget should appear in the bottom-right corner.</strong></p>
+    <p class="tip">Try asking:</p>
+    <ul class="tip">
+      <li>"What is the price of Fe500 12mm in Delhi?"</li>
+      <li>"Do you deliver to Mumbai?"</li>
+      <li>"Track order SB001"</li>
+      <li>"What steel grades do you have?"</li>
+      <li>"Fe550 16mm stock in Pune check karo" (Hindi)</li>
+    </ul>
+  </div>
+  <div class="info">
+    <p><strong>API:</strong> <code>http://localhost:3001/api/chat</code></p>
+    <p><strong>Admin:</strong> <code>http://localhost:3001/admin</code> (token: <code>steelbot-admin-123</code>)</p>
+    <p><strong>Health:</strong> <code>http://localhost:3001/health</code></p>
+  </div>
+
+  <script src="/embed.js"></script>
+</body>
+</html>

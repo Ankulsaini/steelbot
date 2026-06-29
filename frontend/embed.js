@@ -1,5 +1,5 @@
 /**
- * embed.js — SteelBot Chat Widget
+ * embed.js — SteelBot Chat Widget v2
  * Self-contained, dependency-free chat widget for SteelBazaar.
  * Add ONE line before </body> on any webpage to activate:
  *   <script src="https://your-server.com/embed.js"></script>
@@ -9,8 +9,8 @@
   'use strict';
 
   // ─── CONFIGURATION ──────────────────────────────────────────────────────────
-  const API_BASE_URL = 'http://localhost:3001'; // ← Change to your server URL before deploying
-  const WHATSAPP_NUMBER = '919999999999';          // ← Change to your WhatsApp number
+  const API_BASE_URL = 'http://localhost:3001'; // ← Change to production URL before deploying
+  const WHATSAPP_NUMBER = '919999999999';
   const PRIMARY_COLOR = '#1a4fa0';
   const MAX_CHARS = 500;
 
@@ -29,52 +29,55 @@
     /* Launch button */
     #steelbot-btn {
       position: fixed; bottom: 24px; right: 24px; z-index: 99998;
-      width: 60px; height: 60px; border-radius: 50%;
-      background: ${PRIMARY_COLOR}; border: none; cursor: pointer;
-      box-shadow: 0 4px 20px rgba(26,79,160,0.4);
+      width: 62px; height: 62px; border-radius: 50%;
+      background: linear-gradient(135deg, ${PRIMARY_COLOR} 0%, #2563eb 100%);
+      border: none; cursor: pointer;
+      box-shadow: 0 6px 24px rgba(26,79,160,0.5);
       display: flex; align-items: center; justify-content: center;
       transition: transform 0.2s, box-shadow 0.2s;
       animation: steelbot-pulse 2.5s infinite;
     }
-    #steelbot-btn:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(26,79,160,0.5); animation: none; }
+    #steelbot-btn:hover { transform: scale(1.08); box-shadow: 0 8px 32px rgba(26,79,160,0.6); animation: none; }
     #steelbot-btn svg { width: 28px; height: 28px; fill: white; }
 
     @keyframes steelbot-pulse {
-      0%   { box-shadow: 0 4px 20px rgba(26,79,160,0.4); }
-      50%  { box-shadow: 0 4px 20px rgba(26,79,160,0.4), 0 0 0 10px rgba(26,79,160,0.1); }
-      100% { box-shadow: 0 4px 20px rgba(26,79,160,0.4); }
+      0%   { box-shadow: 0 6px 24px rgba(26,79,160,0.5); }
+      50%  { box-shadow: 0 6px 24px rgba(26,79,160,0.5), 0 0 0 12px rgba(26,79,160,0.08); }
+      100% { box-shadow: 0 6px 24px rgba(26,79,160,0.5); }
     }
 
     /* Notification badge */
     #steelbot-badge {
       position: absolute; top: -4px; right: -4px;
-      background: #e53e3e; color: white; border-radius: 50%;
+      background: #ef4444; color: white; border-radius: 50%;
       width: 20px; height: 20px; font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      border: 2px solid white; display: none;
+      display: none; align-items: center; justify-content: center;
+      border: 2px solid white;
     }
 
     /* Tooltip bubble */
     #steelbot-tooltip {
-      position: fixed; bottom: 94px; right: 24px; z-index: 99997;
-      background: white; border-radius: 12px; padding: 12px 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.15); font-size: 14px; color: #333;
-      max-width: 220px; display: none;
+      position: fixed; bottom: 96px; right: 24px; z-index: 99997;
+      background: white; border-radius: 14px; padding: 12px 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12); font-size: 14px; color: #1e293b;
+      max-width: 230px; display: none; border: 1px solid #e8eef6;
+      line-height: 1.4;
     }
     #steelbot-tooltip::after {
-      content: ''; position: absolute; bottom: -8px; right: 20px;
+      content: ''; position: absolute; bottom: -8px; right: 22px;
       border-left: 8px solid transparent; border-right: 8px solid transparent;
       border-top: 8px solid white;
     }
 
     /* Main widget */
     #steelbot-widget {
-      position: fixed; bottom: 96px; right: 24px; z-index: 99999;
-      width: 380px; height: 560px; border-radius: 16px;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+      position: fixed; bottom: 98px; right: 24px; z-index: 99999;
+      width: 400px; height: 580px; border-radius: 20px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.1);
       display: none; flex-direction: column; overflow: hidden;
-      background: white; transition: opacity 0.25s, transform 0.25s;
-      opacity: 0; transform: translateY(20px) scale(0.97);
+      background: #f5f7fb;
+      transition: opacity 0.3s cubic-bezier(0.4,0,0.2,1), transform 0.3s cubic-bezier(0.4,0,0.2,1);
+      opacity: 0; transform: translateY(28px) scale(0.95);
     }
     #steelbot-widget.steelbot-open {
       display: flex; opacity: 1; transform: translateY(0) scale(1);
@@ -88,147 +91,250 @@
 
     /* Header */
     #steelbot-header {
-      background: ${PRIMARY_COLOR}; padding: 0 16px;
-      height: 60px; display: flex; align-items: center;
-      justify-content: space-between; flex-shrink: 0;
+      background: linear-gradient(135deg, ${PRIMARY_COLOR} 0%, #2563eb 100%);
+      padding: 0 16px; height: 66px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
     }
-    #steelbot-header-left { display: flex; align-items: center; gap: 10px; }
+    #steelbot-header-left { display: flex; align-items: center; gap: 12px; }
     #steelbot-avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: rgba(255,255,255,0.2);
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(255,255,255,0.22);
+      border: 2px solid rgba(255,255,255,0.35);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; color: white; font-size: 14px; flex-shrink: 0;
+      font-weight: 800; color: white; font-size: 14px; flex-shrink: 0;
+      letter-spacing: -0.5px;
     }
     #steelbot-header-info { display: flex; flex-direction: column; }
-    #steelbot-header-name { color: white; font-weight: 600; font-size: 15px; line-height: 1; }
-    #steelbot-header-status { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
+    #steelbot-header-name { color: white; font-weight: 700; font-size: 16px; line-height: 1; letter-spacing: -0.3px; }
+    #steelbot-header-status { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
     #steelbot-online-dot {
-      width: 7px; height: 7px; background: #48bb78; border-radius: 50%;
-      animation: steelbot-blink 2s infinite;
+      width: 7px; height: 7px; background: #4ade80; border-radius: 50%;
+      animation: steelbot-blink 2s infinite; flex-shrink: 0;
     }
-    @keyframes steelbot-blink { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
-    #steelbot-header-status span { color: rgba(255,255,255,0.85); font-size: 12px; }
-    #steelbot-header-actions { display: flex; gap: 4px; }
+    @keyframes steelbot-blink { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+    #steelbot-header-status span { color: rgba(255,255,255,0.88); font-size: 12px; }
+    #steelbot-header-actions { display: flex; gap: 2px; }
     .steelbot-header-btn {
       background: none; border: none; cursor: pointer;
-      color: rgba(255,255,255,0.8); font-size: 18px; padding: 4px 8px;
-      border-radius: 6px; transition: background 0.2s;
+      color: rgba(255,255,255,0.7); padding: 6px 9px;
+      border-radius: 8px; transition: background 0.2s, color 0.2s;
       display: flex; align-items: center; justify-content: center;
+      font-size: 18px; line-height: 1;
     }
-    .steelbot-header-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+    .steelbot-header-btn:hover { background: rgba(255,255,255,0.18); color: white; }
 
     /* Messages area */
+    #steelbot-messages-wrap { flex: 1; position: relative; overflow: hidden; background: #f5f7fb; }
     #steelbot-messages {
-      flex: 1; overflow-y: auto; padding: 16px 12px;
-      display: flex; flex-direction: column; gap: 12px;
-      background: #f8fafc;
+      height: 100%; overflow-y: auto; overflow-x: hidden;
+      padding: 20px 14px 10px;
+      display: flex; flex-direction: column; gap: 6px;
     }
     #steelbot-messages::-webkit-scrollbar { width: 4px; }
     #steelbot-messages::-webkit-scrollbar-track { background: transparent; }
     #steelbot-messages::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 4px; }
 
-    /* Message bubbles */
-    .steelbot-msg { display: flex; flex-direction: column; max-width: 85%; }
-    .steelbot-msg.user { align-self: flex-end; align-items: flex-end; }
-    .steelbot-msg.bot  { align-self: flex-start; align-items: flex-start; }
+    /* Scroll-to-bottom button */
+    #steelbot-scroll-btn {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      background: white; border: 1px solid #dde4ef; border-radius: 50%;
+      width: 34px; height: 34px; display: none; align-items: center;
+      justify-content: center; cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12); color: #64748b;
+      z-index: 10; transition: box-shadow 0.2s;
+    }
+    #steelbot-scroll-btn.visible { display: flex; }
+    #steelbot-scroll-btn:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.18); color: ${PRIMARY_COLOR}; }
+
+    /* Date separator */
+    .steelbot-date-sep {
+      text-align: center; font-size: 11px; color: #94a3b8; font-weight: 500;
+      margin: 4px 0 8px; display: flex; align-items: center; gap: 8px;
+    }
+    .steelbot-date-sep::before, .steelbot-date-sep::after {
+      content: ''; flex: 1; height: 1px; background: #e2e8f0;
+    }
+
+    /* Message animation */
+    @keyframes steelbot-msg-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bot message row */
+    .steelbot-bot-row {
+      display: flex; align-items: flex-end; gap: 8px;
+      align-self: flex-start; max-width: 90%; min-width: 0;
+      animation: steelbot-msg-in 0.22s ease;
+    }
+    .steelbot-bot-icon {
+      width: 28px; height: 28px; min-width: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, ${PRIMARY_COLOR}, #2563eb);
+      color: white; font-size: 9px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; letter-spacing: -0.5px;
+    }
+    .steelbot-bot-content {
+      display: flex; flex-direction: column;
+      min-width: 0; flex: 1; overflow: hidden;
+    }
+
+    /* User message */
+    .steelbot-msg.user {
+      align-self: flex-end; align-items: flex-end;
+      max-width: 72%; min-width: 0;
+      animation: steelbot-msg-in 0.22s ease;
+    }
+
+    /* Bubbles */
     .steelbot-bubble {
-      padding: 10px 14px; font-size: 14px; line-height: 1.5;
-      word-break: break-word; white-space: pre-wrap;
+      padding: 11px 15px; font-size: 14px; line-height: 1.6;
+      word-break: break-word; overflow-wrap: break-word; white-space: pre-wrap;
+      min-width: 0; max-width: 100%;
     }
     .steelbot-msg.user .steelbot-bubble {
       background: ${PRIMARY_COLOR}; color: white;
       border-radius: 18px 18px 4px 18px;
+      box-shadow: 0 2px 10px rgba(26,79,160,0.3);
     }
-    .steelbot-msg.bot .steelbot-bubble {
-      background: white; color: #2d3748;
-      border-radius: 18px 18px 18px 4px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-    .steelbot-ts {
-      font-size: 11px; color: #a0aec0; margin-top: 4px;
-      padding: 0 4px;
+    .steelbot-bot-content .steelbot-bubble {
+      background: white; color: #1e293b;
+      border-radius: 4px 18px 18px 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07), 0 2px 10px rgba(0,0,0,0.05);
     }
 
-    /* Quick reply chips */
-    #steelbot-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
-    .steelbot-chip {
-      border: 1.5px solid ${PRIMARY_COLOR}; color: ${PRIMARY_COLOR};
-      background: white; border-radius: 20px;
-      padding: 6px 12px; font-size: 13px; cursor: pointer;
-      transition: all 0.2s; white-space: nowrap;
+    /* Timestamp */
+    .steelbot-ts { font-size: 11px; color: #94a3b8; margin-top: 5px; padding: 0 4px; }
+
+    /* Feedback row */
+    .steelbot-feedback {
+      display: flex; gap: 2px; margin-top: 5px; padding-left: 2px;
+      opacity: 0; transition: opacity 0.2s;
     }
-    .steelbot-chip:hover { background: ${PRIMARY_COLOR}; color: white; }
+    .steelbot-bot-row:hover .steelbot-feedback { opacity: 1; }
+    .steelbot-feedback-btn {
+      background: none; border: none; cursor: pointer; color: #94a3b8;
+      padding: 4px 6px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.2s, background 0.2s;
+    }
+    .steelbot-feedback-btn:hover { color: #475569; background: #e8eef6; }
+    .steelbot-feedback-btn.liked { color: #22c55e; }
+    .steelbot-feedback-btn.disliked { color: #ef4444; }
+    .steelbot-feedback-btn.copied { color: #22c55e; }
+
+    /* Quick reply chips */
+    #steelbot-chips {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 6px 0 2px; margin-left: 36px;
+      max-width: calc(90% - 36px);
+      animation: steelbot-msg-in 0.25s ease;
+    }
+    .steelbot-chip {
+      border: 1.5px solid #dde4ef; color: #334155;
+      background: white; border-radius: 20px;
+      padding: 7px 14px; font-size: 13px; cursor: pointer;
+      transition: all 0.18s; white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .steelbot-chip:hover {
+      border-color: ${PRIMARY_COLOR}; color: ${PRIMARY_COLOR};
+      background: #eef3fb; box-shadow: 0 2px 8px rgba(26,79,160,0.12);
+    }
 
     /* Function-call info chip */
     .steelbot-info-chip {
-      background: #ebf4ff; color: #2b6cb0; border-radius: 8px;
-      padding: 5px 10px; font-size: 12px; display: inline-flex;
-      align-items: center; gap: 4px; margin-top: 4px;
+      background: #eff6ff; color: #2563eb; border-radius: 8px;
+      padding: 5px 10px; font-size: 11px; display: inline-flex;
+      align-items: center; gap: 4px; margin-top: 6px; font-weight: 500;
     }
 
-    /* CTA — Talk to team */
+    /* CTA — WhatsApp */
     .steelbot-cta-btn {
-      background: #48bb78; color: white; border: none; border-radius: 10px;
-      padding: 8px 14px; font-size: 13px; cursor: pointer;
-      margin-top: 6px; width: 100%; text-align: center; font-weight: 600;
-      transition: background 0.2s;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white; border: none; border-radius: 12px;
+      padding: 10px 16px; font-size: 13px; cursor: pointer;
+      margin-top: 8px; width: 100%; text-align: center; font-weight: 600;
+      transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 3px 10px rgba(34,197,94,0.3);
     }
-    .steelbot-cta-btn:hover { background: #38a169; }
+    .steelbot-cta-btn:hover { opacity: 0.92; transform: translateY(-1px); }
 
     /* Typing indicator */
+    #steelbot-typing-row {
+      display: none; align-items: flex-end; gap: 8px; align-self: flex-start;
+    }
+    .steelbot-typing-icon {
+      width: 28px; height: 28px; min-width: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, ${PRIMARY_COLOR}, #2563eb);
+      color: white; font-size: 9px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
     #steelbot-typing {
-      display: none; align-items: center; gap: 4px;
-      padding: 12px 14px; background: white; border-radius: 18px 18px 18px 4px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08); width: fit-content;
+      display: none; align-items: center; gap: 5px;
+      padding: 13px 16px; background: white;
+      border-radius: 4px 18px 18px 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07); width: fit-content;
     }
     #steelbot-typing.visible { display: flex; }
     .steelbot-dot {
-      width: 7px; height: 7px; background: #a0aec0; border-radius: 50%;
+      width: 7px; height: 7px; background: #94a3b8; border-radius: 50%;
       animation: steelbot-bounce 1.2s infinite;
     }
     .steelbot-dot:nth-child(2) { animation-delay: 0.2s; }
     .steelbot-dot:nth-child(3) { animation-delay: 0.4s; }
     @keyframes steelbot-bounce {
       0%,60%,100% { transform: translateY(0); }
-      30% { transform: translateY(-6px); }
+      30% { transform: translateY(-7px); }
     }
 
     /* Input area */
     #steelbot-input-area {
-      border-top: 1px solid #e2e8f0; padding: 10px 12px;
-      display: flex; align-items: flex-end; gap: 8px; background: white; flex-shrink: 0;
+      border-top: 1px solid #e8eef6; padding: 12px 14px 14px;
+      display: flex; align-items: flex-end; gap: 10px;
+      background: white; flex-shrink: 0;
     }
     #steelbot-input-wrap { flex: 1; position: relative; }
     #steelbot-input {
-      width: 100%; border: 1.5px solid #e2e8f0; border-radius: 12px;
-      padding: 10px 14px; font-size: 14px; resize: none; outline: none;
+      width: 100%; border: 1.5px solid #e2e8f0; border-radius: 14px;
+      padding: 10px 16px; font-size: 14px; resize: none; outline: none;
       font-family: inherit; max-height: 100px; overflow-y: auto;
-      transition: border-color 0.2s; line-height: 1.4; background: #f8fafc;
-      color: #2d3748;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      line-height: 1.45; background: #f8fafc; color: #1e293b;
     }
-    #steelbot-input:focus { border-color: ${PRIMARY_COLOR}; background: white; }
+    #steelbot-input:focus {
+      border-color: ${PRIMARY_COLOR}; background: white;
+      box-shadow: 0 0 0 3px rgba(26,79,160,0.1);
+    }
     #steelbot-input:disabled { background: #f1f5f9; cursor: not-allowed; }
+    #steelbot-input::placeholder { color: #94a3b8; }
     #steelbot-char-count {
       position: absolute; bottom: -18px; right: 4px;
-      font-size: 11px; color: #a0aec0; display: none;
+      font-size: 11px; color: #94a3b8; display: none;
     }
     #steelbot-send {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: ${PRIMARY_COLOR}; border: none; cursor: pointer;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, ${PRIMARY_COLOR}, #2563eb);
+      border: none; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; transition: background 0.2s, transform 0.1s;
+      flex-shrink: 0; transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 3px 10px rgba(26,79,160,0.35);
     }
-    #steelbot-send:hover:not(:disabled) { background: #163d7d; }
-    #steelbot-send:active:not(:disabled) { transform: scale(0.95); }
-    #steelbot-send:disabled { background: #a0aec0; cursor: not-allowed; }
+    #steelbot-send:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    #steelbot-send:active:not(:disabled) { transform: scale(0.94); }
+    #steelbot-send:disabled { background: #cbd5e0; box-shadow: none; cursor: not-allowed; }
     #steelbot-send svg { width: 18px; height: 18px; fill: white; }
 
     /* Footer */
     #steelbot-footer {
-      text-align: center; padding: 6px; font-size: 11px;
-      color: #a0aec0; background: white; flex-shrink: 0; border-top: 1px solid #f0f4f8;
+      text-align: center; padding: 7px 12px; font-size: 11px;
+      color: #94a3b8; background: white; flex-shrink: 0;
+      border-top: 1px solid #f1f5f9; letter-spacing: 0.2px;
     }
-    #steelbot-footer a { color: #a0aec0; text-decoration: none; }
+    #steelbot-footer a { color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+    #steelbot-footer a:hover { color: ${PRIMARY_COLOR}; }
   `;
 
   const styleEl = document.createElement('style');
@@ -240,21 +346,15 @@
   const wrapper = document.createElement('div');
   wrapper.id = 'steelbot-wrapper';
   wrapper.innerHTML = `
-    <!-- Tooltip -->
-    <div id="steelbot-tooltip">Hi! Ask me about steel prices 👋</div>
+    <div id="steelbot-tooltip">👋 Hi! Ask me about steel prices</div>
 
-    <!-- Launch button -->
     <button id="steelbot-btn" title="Chat with SteelBot" aria-label="Open SteelBot chat">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
-      </svg>
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
       <div id="steelbot-badge"></div>
     </button>
 
-    <!-- Chat widget -->
     <div id="steelbot-widget" role="dialog" aria-label="SteelBot Chat">
 
-      <!-- Header -->
       <div id="steelbot-header">
         <div id="steelbot-header-left">
           <div id="steelbot-avatar">SB</div>
@@ -272,17 +372,24 @@
         </div>
       </div>
 
-      <!-- Messages -->
-      <div id="steelbot-messages" aria-live="polite">
-        <!-- Messages injected here -->
-        <div id="steelbot-typing">
-          <div class="steelbot-dot"></div>
-          <div class="steelbot-dot"></div>
-          <div class="steelbot-dot"></div>
+      <div id="steelbot-messages-wrap">
+        <div id="steelbot-messages" aria-live="polite">
+          <div id="steelbot-typing-row">
+            <div class="steelbot-typing-icon">SB</div>
+            <div id="steelbot-typing">
+              <div class="steelbot-dot"></div>
+              <div class="steelbot-dot"></div>
+              <div class="steelbot-dot"></div>
+            </div>
+          </div>
         </div>
+        <button id="steelbot-scroll-btn" aria-label="Scroll to bottom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
       </div>
 
-      <!-- Input -->
       <div id="steelbot-input-area">
         <div id="steelbot-input-wrap">
           <textarea
@@ -299,24 +406,32 @@
         </button>
       </div>
 
-      <!-- Footer -->
       <div id="steelbot-footer">Powered by <a href="https://steelbazaar.com" target="_blank">SteelBazaar AI</a></div>
     </div>
   `;
   document.body.appendChild(wrapper);
 
   // ─── ELEMENT REFS ────────────────────────────────────────────────────────────
-  const btn       = document.getElementById('steelbot-btn');
-  const widget    = document.getElementById('steelbot-widget');
-  const messages  = document.getElementById('steelbot-messages');
-  const input     = document.getElementById('steelbot-input');
-  const sendBtn   = document.getElementById('steelbot-send');
-  const badge     = document.getElementById('steelbot-badge');
-  const tooltip   = document.getElementById('steelbot-tooltip');
-  const typing    = document.getElementById('steelbot-typing');
-  const charCount = document.getElementById('steelbot-char-count');
-  const closeBtn  = document.getElementById('steelbot-close');
-  const minBtn    = document.getElementById('steelbot-minimize');
+  const btn        = document.getElementById('steelbot-btn');
+  const widget     = document.getElementById('steelbot-widget');
+  const messages   = document.getElementById('steelbot-messages');
+  const input      = document.getElementById('steelbot-input');
+  const sendBtn    = document.getElementById('steelbot-send');
+  const badge      = document.getElementById('steelbot-badge');
+  const tooltip    = document.getElementById('steelbot-tooltip');
+  const typing     = document.getElementById('steelbot-typing');
+  const typingRow  = document.getElementById('steelbot-typing-row');
+  const charCount  = document.getElementById('steelbot-char-count');
+  const closeBtn   = document.getElementById('steelbot-close');
+  const minBtn     = document.getElementById('steelbot-minimize');
+  const scrollBtn  = document.getElementById('steelbot-scroll-btn');
+
+  // ─── SCROLL TO BOTTOM BUTTON ─────────────────────────────────────────────────
+  messages.addEventListener('scroll', () => {
+    const distFromBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight;
+    scrollBtn.classList.toggle('visible', distFromBottom > 100);
+  });
+  scrollBtn.addEventListener('click', scrollToBottom);
 
   // ─── HELPERS ─────────────────────────────────────────────────────────────────
 
@@ -331,20 +446,59 @@
   function setTyping(show) {
     isTyping = show;
     typing.classList.toggle('visible', show);
-    // Keep typing indicator at bottom of message list
-    messages.appendChild(typing);
+    typingRow.style.display = show ? 'flex' : 'none';
+    messages.appendChild(typingRow);
     if (show) scrollToBottom();
     input.disabled = show;
     sendBtn.disabled = show;
   }
 
-  /**
-   * Append a message bubble to the chat.
-   * @param {string} text
-   * @param {'user'|'bot'} role
-   * @param {string|null} functionCalled
-   * @param {boolean} showCTA - show WhatsApp CTA button
-   */
+  function makeFeedbackRow(text) {
+    const feedback = document.createElement('div');
+    feedback.className = 'steelbot-feedback';
+    feedback.innerHTML = `
+      <button class="steelbot-feedback-btn" data-action="copy" title="Copy">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+      </button>
+      <button class="steelbot-feedback-btn" data-action="like" title="Helpful">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path>
+          <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+        </svg>
+      </button>
+      <button class="steelbot-feedback-btn" data-action="dislike" title="Not helpful">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"></path>
+          <path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
+        </svg>
+      </button>
+    `;
+
+    const copyBtn    = feedback.querySelector('[data-action="copy"]');
+    const likeBtn    = feedback.querySelector('[data-action="like"]');
+    const dislikeBtn = feedback.querySelector('[data-action="dislike"]');
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(text).then(() => {
+        copyBtn.classList.add('copied');
+        setTimeout(() => copyBtn.classList.remove('copied'), 1500);
+      });
+    });
+    likeBtn.addEventListener('click', () => {
+      likeBtn.classList.toggle('liked');
+      dislikeBtn.classList.remove('disliked');
+    });
+    dislikeBtn.addEventListener('click', () => {
+      dislikeBtn.classList.toggle('disliked');
+      likeBtn.classList.remove('liked');
+    });
+
+    return feedback;
+  }
+
   function appendMessage(text, role, functionCalled = null, showCTA = false) {
     const msgEl = document.createElement('div');
     msgEl.className = `steelbot-msg ${role}`;
@@ -384,8 +538,26 @@
       msgEl.appendChild(ctaBtn);
     }
 
-    // Insert before typing indicator so it stays at bottom
-    messages.insertBefore(msgEl, typing);
+    if (role === 'bot') {
+      const row = document.createElement('div');
+      row.className = 'steelbot-bot-row';
+
+      const icon = document.createElement('div');
+      icon.className = 'steelbot-bot-icon';
+      icon.textContent = 'SB';
+
+      const content = document.createElement('div');
+      content.className = 'steelbot-bot-content';
+      content.appendChild(msgEl);
+      content.appendChild(makeFeedbackRow(text));
+
+      row.appendChild(icon);
+      row.appendChild(content);
+      messages.insertBefore(row, typingRow);
+    } else {
+      messages.insertBefore(msgEl, typingRow);
+    }
+
     scrollToBottom();
   }
 
@@ -393,30 +565,32 @@
     if (welcomeShown) return;
     welcomeShown = true;
 
-    const welcomeText =
-      `Namaste! I'm SteelBot, SteelBazaar's AI assistant.\n\nI can help you with:\n• Steel prices & stock availability\n• Order tracking\n• Delivery information\n• Steel grade guidance\n\nAsk me anything in English or Hindi!`;
-    appendMessage(welcomeText, 'bot');
+    const sep = document.createElement('div');
+    sep.className = 'steelbot-date-sep';
+    sep.textContent = 'Today';
+    messages.insertBefore(sep, typingRow);
 
-    // Quick reply chips
+    appendMessage(
+      `Namaste! I'm SteelBot, SteelBazaar's AI assistant.\n\nI can help you with:\n• Steel prices & stock availability\n• Order tracking\n• Delivery information\n• Steel grade guidance\n\nAsk me anything in English or Hindi!`,
+      'bot'
+    );
+
     const chipsEl = document.createElement('div');
     chipsEl.id = 'steelbot-chips';
     const chips = [
-      'Check steel prices',
-      'Track my order',
-      'Check delivery',
-      'Available grades',
+      { label: '💰 Steel prices',   query: 'Steel prices' },
+      { label: '📦 Track order',    query: 'Track my order' },
+      { label: '🚚 Delivery zones', query: 'Check delivery' },
+      { label: '📋 Steel grades',   query: 'Available grades' },
     ];
-    chips.forEach((label) => {
+    chips.forEach(({ label, query }) => {
       const chip = document.createElement('button');
       chip.className = 'steelbot-chip';
       chip.textContent = label;
-      chip.onclick = () => {
-        chipsEl.remove();
-        sendMessage(label);
-      };
+      chip.onclick = () => { chipsEl.remove(); sendMessage(query); };
       chipsEl.appendChild(chip);
     });
-    messages.insertBefore(chipsEl, typing);
+    messages.insertBefore(chipsEl, typingRow);
     scrollToBottom();
   }
 
@@ -434,7 +608,6 @@
   function openWidget() {
     isOpen = true;
     widget.style.display = 'flex';
-    // Trigger transition after display is set
     requestAnimationFrame(() => widget.classList.add('steelbot-open'));
     tooltip.style.display = 'none';
     unreadCount = 0;
@@ -447,7 +620,7 @@
   function closeWidget() {
     isOpen = false;
     widget.classList.remove('steelbot-open');
-    setTimeout(() => { widget.style.display = 'none'; }, 260);
+    setTimeout(() => { widget.style.display = 'none'; }, 300);
   }
 
   btn.addEventListener('click', () => (isOpen ? closeWidget() : openWidget()));
@@ -461,10 +634,9 @@
     if (!msg || isTyping) return;
 
     input.value = '';
+    input.style.height = 'auto';
     charCount.style.display = 'none';
-    charCount.textContent = '';
 
-    // Remove quick-reply chips after first user message
     const chipsEl = document.getElementById('steelbot-chips');
     if (chipsEl) chipsEl.remove();
 
@@ -479,10 +651,7 @@
       });
 
       const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.reply || data.message || 'Server error');
-      }
+      if (!res.ok) throw new Error(data.reply || data.message || 'Server error');
 
       sessionId = data.sessionId;
       sessionStorage.setItem('steelbot_session', sessionId);
@@ -492,10 +661,7 @@
       setTyping(false);
       appendMessage(data.reply, 'bot', data.functionCalled, showCTA);
 
-      if (!isOpen) {
-        unreadCount++;
-        updateBadge();
-      }
+      if (!isOpen) { unreadCount++; updateBadge(); }
     } catch (err) {
       setTyping(false);
       appendMessage(
@@ -508,22 +674,17 @@
   sendBtn.addEventListener('click', () => sendMessage());
 
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
   });
 
-  // Auto-resize textarea and character counter
   input.addEventListener('input', () => {
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 100) + 'px';
-
     const remaining = MAX_CHARS - input.value.length;
     if (remaining <= 100) {
       charCount.style.display = 'block';
       charCount.textContent = `${remaining} chars left`;
-      charCount.style.color = remaining <= 20 ? '#e53e3e' : '#a0aec0';
+      charCount.style.color = remaining <= 20 ? '#ef4444' : '#94a3b8';
     } else {
       charCount.style.display = 'none';
     }
@@ -535,9 +696,7 @@
       tooltip.style.display = 'block';
       unreadCount = 1;
       updateBadge();
-      setTimeout(() => {
-        tooltip.style.display = 'none';
-      }, 5000);
+      setTimeout(() => { tooltip.style.display = 'none'; }, 5000);
     }
   }, 5000);
 
