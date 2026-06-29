@@ -1,16 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <title>SteelBot Local Test</title>
   <style>
-    body { font-family: sans-serif; padding: 40px; background: #f0f4f8; }
-    h1 { color: #1a4fa0; }
-    .info { background: white; padding: 20px; border-radius: 12px; margin: 20px 0; max-width: 600px; }
-    code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 14px; }
-    .tip { color: #718096; font-size: 14px; margin-top: 8px; }
+    body {
+      font-family: sans-serif;
+      padding: 40px;
+      background: #f0f4f8;
+    }
+
+    h1 {
+      color: #1a4fa0;
+    }
+
+    .info {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      max-width: 600px;
+    }
+
+    code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .tip {
+      color: #718096;
+      font-size: 14px;
+      margin-top: 8px;
+    }
   </style>
+  <script>
+    const STEELBOT_URL = 'https://your-domain.com/webhook/steelbot-chat';
+
+    // Floating chat button
+    document.write(`
+<div id="steelbot" style="position:fixed;bottom:24px;right:24px;z-index:9999">
+  <div id="sb-bubble" onclick="document.getElementById('sb-chat').style.display='flex'"
+    style="width:60px;height:60px;border-radius:50%;background:#1a4fa0;display:flex;
+    align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,0.3)">
+    <svg width="28" height="28" fill="white" viewBox="0 0 24 24">
+      <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+    </svg>
+  </div>
+  <div id="sb-chat" style="display:none;flex-direction:column;width:360px;height:500px;
+    background:white;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.2);
+    position:absolute;bottom:70px;right:0;overflow:hidden">
+    <div style="background:#1a4fa0;padding:14px 16px;color:white;font-weight:500;
+      display:flex;justify-content:space-between;align-items:center">
+      <span>SteelBot — SteelBazaar AI</span>
+      <span onclick="document.getElementById('sb-chat').style.display='none'"
+        style="cursor:pointer;font-size:20px">×</span>
+    </div>
+    <div id="sb-msgs" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px">
+      <div style="background:#f0f4f8;padding:10px 14px;border-radius:4px 12px 12px 12px;
+        font-size:13px;max-width:85%">Namaste! I am SteelBot. Ask me about steel prices, stock, delivery or your orders.</div>
+    </div>
+    <div style="padding:10px;border-top:1px solid #eee;display:flex;gap:8px">
+      <input id="sb-input" placeholder="Ask about steel..." onkeydown="if(event.key==='Enter')sbSend()"
+        style="flex:1;padding:8px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px"/>
+      <button onclick="sbSend()" style="background:#1a4fa0;color:white;border:none;
+        padding:8px 14px;border-radius:8px;cursor:pointer">Send</button>
+    </div>
+  </div>
+</div>`);
+
+    const sbSession = 'sb-' + Date.now();
+    async function sbSend() {
+      const input = document.getElementById('sb-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      sbAddMsg(msg, 'user');
+      sbAddMsg('...', 'bot', 'sb-typing');
+      try {
+        const res = await fetch(STEELBOT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg, sessionId: sbSession })
+        });
+        const data = await res.json();
+        document.getElementById('sb-typing').remove();
+        sbAddMsg(data.reply || 'Sorry, please try again.', 'bot');
+      } catch (e) {
+        document.getElementById('sb-typing').remove();
+        sbAddMsg('Connection error. Please try again.', 'bot');
+      }
+    }
+    function sbAddMsg(text, type, id) {
+      const msgs = document.getElementById('sb-msgs');
+      const div = document.createElement('div');
+      if (id) div.id = id;
+      div.style.cssText = type === 'user'
+        ? 'background:#1a4fa0;color:white;padding:10px 14px;border-radius:12px 4px 12px 12px;font-size:13px;max-width:85%;align-self:flex-end'
+        : 'background:#f0f4f8;padding:10px 14px;border-radius:4px 12px 12px 12px;font-size:13px;max-width:85%';
+      div.textContent = text;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  </script>
 </head>
+
 <body>
   <h1>SteelBot — Local Test Page</h1>
   <div class="info">
@@ -33,4 +129,74 @@
   <!-- SteelBot widget — loads from local server -->
   <script src="http://localhost:3001/embed.js"></script>
 </body>
+<script>
+  const STEELBOT_URL = 'https://your-domain.com/webhook/steelbot-chat';
+
+  // Floating chat button
+  document.write(`
+<div id="steelbot" style="position:fixed;bottom:24px;right:24px;z-index:9999">
+  <div id="sb-bubble" onclick="document.getElementById('sb-chat').style.display='flex'"
+    style="width:60px;height:60px;border-radius:50%;background:#1a4fa0;display:flex;
+    align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,0.3)">
+    <svg width="28" height="28" fill="white" viewBox="0 0 24 24">
+      <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+    </svg>
+  </div>
+  <div id="sb-chat" style="display:none;flex-direction:column;width:360px;height:500px;
+    background:white;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.2);
+    position:absolute;bottom:70px;right:0;overflow:hidden">
+    <div style="background:#1a4fa0;padding:14px 16px;color:white;font-weight:500;
+      display:flex;justify-content:space-between;align-items:center">
+      <span>SteelBot — SteelBazaar AI</span>
+      <span onclick="document.getElementById('sb-chat').style.display='none'"
+        style="cursor:pointer;font-size:20px">×</span>
+    </div>
+    <div id="sb-msgs" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px">
+      <div style="background:#f0f4f8;padding:10px 14px;border-radius:4px 12px 12px 12px;
+        font-size:13px;max-width:85%">Namaste! I am SteelBot. Ask me about steel prices, stock, delivery or your orders.</div>
+    </div>
+    <div style="padding:10px;border-top:1px solid #eee;display:flex;gap:8px">
+      <input id="sb-input" placeholder="Ask about steel..." onkeydown="if(event.key==='Enter')sbSend()"
+        style="flex:1;padding:8px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px"/>
+      <button onclick="sbSend()" style="background:#1a4fa0;color:white;border:none;
+        padding:8px 14px;border-radius:8px;cursor:pointer">Send</button>
+    </div>
+  </div>
+</div>`);
+
+  const sbSession = 'sb-' + Date.now();
+  async function sbSend() {
+    const input = document.getElementById('sb-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    sbAddMsg(msg, 'user');
+    sbAddMsg('...', 'bot', 'sb-typing');
+    try {
+      const res = await fetch(STEELBOT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, sessionId: sbSession })
+      });
+      const data = await res.json();
+      document.getElementById('sb-typing').remove();
+      sbAddMsg(data.reply || 'Sorry, please try again.', 'bot');
+    } catch (e) {
+      document.getElementById('sb-typing').remove();
+      sbAddMsg('Connection error. Please try again.', 'bot');
+    }
+  }
+  function sbAddMsg(text, type, id) {
+    const msgs = document.getElementById('sb-msgs');
+    const div = document.createElement('div');
+    if (id) div.id = id;
+    div.style.cssText = type === 'user'
+      ? 'background:#1a4fa0;color:white;padding:10px 14px;border-radius:12px 4px 12px 12px;font-size:13px;max-width:85%;align-self:flex-end'
+      : 'background:#f0f4f8;padding:10px 14px;border-radius:4px 12px 12px 12px;font-size:13px;max-width:85%';
+    div.textContent = text;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+</script>
+
 </html>
